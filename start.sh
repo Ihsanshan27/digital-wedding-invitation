@@ -6,3 +6,4 @@ npx prisma db push --skip-generate
 
 echo "==> Starting NikahLink Monolith Server..."
 exec node dist-server/server/src/index.js
+
