@@ -37,3 +37,4 @@ COPY --from=builder /app/public ./public
 EXPOSE 8000
 
 CMD ["npm", "run", "start"]
+
