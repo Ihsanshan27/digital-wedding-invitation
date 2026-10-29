@@ -102,6 +102,9 @@ model Guest {
   name         String
   phoneNumber  String?
   slugToken    String?
+  paxAllocated Int        @default(1)
+  hasAttended  Boolean    @default(false)
+  attendedAt   DateTime?
   greeting     String?
   createdAt    DateTime   @default(now())
 }

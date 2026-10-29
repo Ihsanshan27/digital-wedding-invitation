@@ -1,8 +1,6 @@
-'use client';
-
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MailOpen, Heart } from 'lucide-react';
+import { MailOpen, Heart, QrCode, X } from 'lucide-react';
 import { InvitationData } from '@/lib/types';
 import { THEMES } from '@/lib/themes';
 import { useInlineEdit } from '@/components/invitation/InlineEditContext';
@@ -17,6 +15,24 @@ interface CoverScreenProps {
 export function CoverScreen({ invitation, guestName, onOpen }: CoverScreenProps) {
   const theme = THEMES[invitation.themeId] || THEMES['rustic'];
   const { editedData, isEditMode } = useInlineEdit();
+  const [showQrModal, setShowQrModal] = useState(false);
+
+  // Ambil token dari query param URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const codeFromUrl = urlParams.get('code');
+
+  // Cari data tamu di daftar guests undangan berdasarkan nama (case-insensitive) atau kode
+  const matchedGuest = (invitation.guests || []).find((g: any) => {
+    if (codeFromUrl && (g.slugToken === codeFromUrl || g.id === codeFromUrl)) return true;
+    if (guestName && g.name && g.name.trim().toLowerCase() === guestName.trim().toLowerCase()) return true;
+    return false;
+  });
+
+  // Prioritaskan kode resmi dari database, jika tidak ada fallback ke URL code / format QR
+  const guestCode =
+    matchedGuest?.slugToken ||
+    codeFromUrl ||
+    (guestName ? 'QR-' + guestName.replace(/\s+/g, '-').toUpperCase() : null);
 
   const resolve = <K extends keyof InvitationData>(field: K) =>
     (field in editedData ? editedData[field] : invitation[field]) as InvitationData[K];
@@ -67,7 +83,7 @@ export function CoverScreen({ invitation, guestName, onOpen }: CoverScreenProps)
           <InlineEditableText field="groomName" value={groomName as string} placeholder="Nama Panggilan Pria">
             {groomName as string}
           </InlineEditableText>{' '}
-          <span className="text-amber-300 font-serif italic">&</span>{' '}
+          <span className="text-amber-300 font-serif italic">&amp;</span>{' '}
           <InlineEditableText field="brideName" value={brideName as string} placeholder="Nama Panggilan Wanita">
             {brideName as string}
           </InlineEditableText>
@@ -78,11 +94,25 @@ export function CoverScreen({ invitation, guestName, onOpen }: CoverScreenProps)
             initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             transition={{ delay: 0.6 }}
-            className="mt-6 p-4 rounded-2xl bg-black/40 backdrop-blur-md border border-white/20 text-white shadow-xl"
+            className="mt-6 p-4 rounded-2xl bg-black/50 backdrop-blur-md border border-white/20 text-white shadow-xl space-y-2"
           >
             <p className="text-xs uppercase tracking-wider text-slate-300">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
-            <h2 className="text-xl font-bold mt-1 text-amber-300">{guestName}</h2>
-            <p className="text-xs text-slate-300 italic mt-1">Di Tempat</p>
+            <h2 className="text-xl font-bold text-amber-300">{guestName}</h2>
+            <p className="text-xs text-slate-300 italic">Di Tempat</p>
+
+            {guestCode && (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowQrModal(true);
+                }}
+                className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-white transition cursor-pointer"
+              >
+                <QrCode className="w-3.5 h-3.5 text-amber-400" />
+                <span>Lihat QR Code Tiket Masuk</span>
+              </button>
+            )}
           </motion.div>
         )}
       </div>
@@ -130,6 +160,60 @@ export function CoverScreen({ invitation, guestName, onOpen }: CoverScreenProps)
           </p>
         )}
       </div>
+
+      {/* Modal QR Code Tiket Masuk Tamu */}
+      {showQrModal && (
+        <div
+          onClick={() => setShowQrModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-3xl bg-slate-900 border border-slate-800 p-6 space-y-5 text-center shadow-2xl animate-in zoom-in-95"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-amber-400 uppercase tracking-widest font-mono">
+                Tiket Masuk Resepsi
+              </span>
+              <button
+                onClick={() => setShowQrModal(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-1">
+              <h3 className="text-lg font-bold text-white">{guestName}</h3>
+              <p className="text-xs text-slate-400">
+                Tunjukkan QR Code ini kepada penerima tamu di lokasi acara
+              </p>
+            </div>
+
+            {/* QR Code Generated Image via API */}
+            <div className="p-4 rounded-2xl bg-white w-48 h-48 mx-auto flex items-center justify-center shadow-inner">
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
+                  guestCode || ''
+                )}`}
+                alt="QR Code Tamu"
+                className="w-full h-full object-contain"
+              />
+            </div>
+
+            <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-amber-300 font-bold tracking-wider">
+              {guestCode}
+            </div>
+
+            <button
+              onClick={() => setShowQrModal(false)}
+              className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      )}
     </motion.div>
   );
 }

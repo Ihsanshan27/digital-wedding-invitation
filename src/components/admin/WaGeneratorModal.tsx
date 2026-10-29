@@ -433,7 +433,8 @@ export function WaGeneratorModal({ isOpen, onClose, invitation }: WaGeneratorMod
                     );
 
                     const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-                    const guestLink = `${baseUrl}/${invitation.slug}?to=${encodeURIComponent(g.name)}`;
+                    const guestCode = g.slugToken || 'QR-' + g.name.replace(/\s+/g, '-').toUpperCase();
+                    const guestLink = `${baseUrl}/${invitation.slug}?to=${encodeURIComponent(g.name)}&code=${encodeURIComponent(guestCode)}`;
 
                     return (
                       <div

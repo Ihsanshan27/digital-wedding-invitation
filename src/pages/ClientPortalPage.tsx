@@ -6,6 +6,8 @@ import { exportToCSV, formatDateIndonesian } from '@/lib/utils';
 import { InvitationFormModal } from '@/components/admin/InvitationFormModal';
 import { WaGeneratorModal } from '@/components/admin/WaGeneratorModal';
 import { PaymentModal } from '@/components/payment/PaymentModal';
+import { MusicSelectorModal } from '@/components/invitation/MusicSelectorModal';
+import { GuestBookExportModal } from '@/components/invitation/GuestBookExportModal';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/authContext';
@@ -31,6 +33,9 @@ import {
   PenLine,
   CreditCard,
   ShieldCheck,
+  Music,
+  QrCode,
+  FileText,
 } from 'lucide-react';
 
 function ClientPortalContent() {
@@ -49,6 +54,8 @@ function ClientPortalContent() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isWaModalOpen, setIsWaModalOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [isMusicModalOpen, setIsMusicModalOpen] = useState(false);
+  const [isGuestBookModalOpen, setIsGuestBookModalOpen] = useState(false);
 
   useEffect(() => {
     if (!authLoading) {
@@ -114,6 +121,17 @@ function ClientPortalContent() {
     }
   };
 
+  const handleSelectMusic = async (musicUrl: string) => {
+    if (!selectedInvitation) return;
+    try {
+      await api.put(`/invitations/${selectedInvitation.slug}`, { musicUrl });
+      setSelectedInvitation((prev) => (prev ? { ...prev, musicUrl } : prev));
+      showToast('Lagu latar undangan berhasil diperbarui!', 'success');
+    } catch (err) {
+      showToast('Gagal memperbarui lagu latar.', 'error');
+    }
+  };
+
   // RSVP metrics calculations
   const rsvps = selectedInvitation?.rsvps || [];
   const totalHadir = rsvps.filter((r) => r.attendanceStatus === 'HADIR');
@@ -157,7 +175,7 @@ function ClientPortalContent() {
             </h1>
           </div>
           <p className="text-xs text-slate-400">
-            Kelola data undangan pernikahan, aktivasi paket, daftar tamu WhatsApp, dan rekap RSVP
+            Kelola data undangan pernikahan, aktivasi paket, daftar tamu WhatsApp, QR check-in &amp; musik
           </p>
         </div>
 
@@ -249,33 +267,45 @@ function ClientPortalContent() {
                   {/* Tombol Bayar / Upgrade Paket */}
                   <button
                     onClick={() => setIsPaymentModalOpen(true)}
-                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-xs font-bold hover:from-amber-400 hover:to-yellow-400 flex items-center gap-2 shadow-lg shadow-amber-500/20 transition"
+                    className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-xs font-bold hover:from-amber-400 hover:to-yellow-400 flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition"
                   >
                     <CreditCard className="w-3.5 h-3.5" />
-                    <span>Bayar / Upgrade Paket</span>
+                    <span>Bayar / Upgrade</span>
+                  </button>
+
+                  {/* Tombol QR Code Check-in Meja Tamu */}
+                  <Link
+                    to={`/check-in/${selectedInvitation.slug}`}
+                    target="_blank"
+                    className="px-3.5 py-2 rounded-xl bg-purple-500/15 border border-purple-500/30 text-xs font-semibold text-purple-300 hover:bg-purple-500 hover:text-white flex items-center gap-1.5 transition"
+                    title="Buka Layar Meja Penerima Tamu di Lokasi Resepsi"
+                  >
+                    <QrCode className="w-3.5 h-3.5 text-purple-400" />
+                    <span>Meja Tamu (QR Scan)</span>
+                  </Link>
+
+                  {/* Tombol Pilih Musik */}
+                  <button
+                    onClick={() => setIsMusicModalOpen(true)}
+                    className="px-3.5 py-2 rounded-xl bg-sky-500/10 border border-sky-500/30 text-xs font-semibold text-sky-400 hover:bg-sky-500 hover:text-slate-950 flex items-center gap-1.5 transition"
+                    title="Ganti Musik Latar Undangan"
+                  >
+                    <Music className="w-3.5 h-3.5" />
+                    <span>Ganti Musik</span>
                   </button>
 
                   <Link
                     to={`/${selectedInvitation.slug}`}
                     target="_blank"
-                    className="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white hover:bg-slate-700 flex items-center gap-2 transition"
+                    className="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white hover:bg-slate-700 flex items-center gap-1.5 transition"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-amber-400" />
                     <span>Lihat Undangan</span>
                   </Link>
 
-                  <Link
-                    to={`/${selectedInvitation.slug}?editMode=true`}
-                    target="_blank"
-                    className="px-4 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-semibold text-amber-400 hover:bg-amber-500 hover:text-slate-950 flex items-center gap-2 transition"
-                  >
-                    <PenLine className="w-3.5 h-3.5" />
-                    <span>Quick Edit</span>
-                  </Link>
-
                   <button
                     onClick={() => setIsWaModalOpen(true)}
-                    className="px-4 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-400 hover:bg-emerald-500 hover:text-slate-950 flex items-center gap-2 transition"
+                    className="px-3.5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-400 hover:bg-emerald-500 hover:text-slate-950 flex items-center gap-1.5 transition"
                   >
                     <MessageCircle className="w-3.5 h-3.5" />
                     <span>Daftar Tamu &amp; WA</span>
@@ -283,7 +313,7 @@ function ClientPortalContent() {
 
                   <button
                     onClick={() => setIsFormOpen(true)}
-                    className="px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-2 transition"
+                    className="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition"
                   >
                     <Edit className="w-3.5 h-3.5" />
                     <span>Edit Form</span>
@@ -323,10 +353,17 @@ function ClientPortalContent() {
                 <p className="text-xs text-slate-400">Total {rsvps.length} tamu telah mengisi konfirmasi RSVP</p>
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto">
+              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                <button
+                  onClick={() => setIsGuestBookModalOpen(true)}
+                  className="px-3.5 py-2 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 text-xs font-bold hover:bg-purple-500 hover:text-white flex items-center gap-2 transition"
+                >
+                  <FileText className="w-4 h-4" />
+                  <span>Cetak Buku Tamu PDF</span>
+                </button>
                 <button
                   onClick={handleExportCSV}
-                  className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 flex items-center gap-2 transition"
+                  className="px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400 flex items-center gap-2 transition"
                 >
                   <Download className="w-4 h-4" />
                   <span>Download Excel (CSV)</span>
@@ -414,6 +451,22 @@ function ClientPortalContent() {
         onSuccess={() => {
           fetchClientInvitations();
         }}
+      />
+
+      {/* Music Selector Modal */}
+      <MusicSelectorModal
+        isOpen={isMusicModalOpen}
+        onClose={() => setIsMusicModalOpen(false)}
+        currentMusicUrl={selectedInvitation?.musicUrl || ''}
+        onSelectMusic={handleSelectMusic}
+      />
+
+      {/* Guest Book Printable PDF Modal */}
+      <GuestBookExportModal
+        isOpen={isGuestBookModalOpen}
+        onClose={() => setIsGuestBookModalOpen(false)}
+        invitation={selectedInvitation}
+        rsvps={rsvps}
       />
     </div>
   );
