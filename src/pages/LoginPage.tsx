@@ -44,26 +44,6 @@ export default function LoginPage() {
     }
   };
 
-  const handleDemoLogin = async (role: 'admin' | 'client') => {
-    setIsLoading(true);
-    setError(null);
-    const creds =
-      role === 'admin'
-        ? { email: 'admin@weddingapp.com', password: 'admin123' }
-        : { email: 'romeo@weddingapp.com', password: 'client123' };
-
-    try {
-      const res = await api.post('/auth/login', creds);
-      const { token, user } = res.data;
-      login(token, user);
-      navigate(user.role === 'client' ? '/client-portal' : '/admin');
-    } catch (err: any) {
-      setError(err.response?.data?.error || 'Demo login gagal. Pastikan database sudah di-seed.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-center items-center px-4 py-12 relative overflow-hidden selection:bg-amber-400 selection:text-slate-950">
       {/* Background radial gradient glow */}
@@ -173,31 +153,6 @@ export default function LoginPage() {
               )}
             </button>
           </form>
-
-          {/* Demo Login Quick-Fill */}
-          <div className="pt-2 border-t border-slate-800 space-y-3">
-            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center">
-              Login Cepat (Akun Demo)
-            </p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleDemoLogin('admin')}
-                disabled={isLoading}
-                className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xs font-semibold text-amber-300 hover:text-amber-200 transition text-center disabled:opacity-60"
-              >
-                Super Admin
-              </button>
-              <button
-                type="button"
-                onClick={() => handleDemoLogin('client')}
-                disabled={isLoading}
-                className="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700/80 border border-slate-700 text-xs font-semibold text-emerald-300 hover:text-emerald-200 transition text-center disabled:opacity-60"
-              >
-                Klien (Romeo)
-              </button>
-            </div>
-          </div>
         </div>
 
         <p className="text-center text-xs text-slate-500 mt-6">
@@ -207,4 +162,3 @@ export default function LoginPage() {
     </div>
   );
 }
-

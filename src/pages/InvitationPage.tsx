@@ -71,24 +71,6 @@ export default function InvitationPage() {
 
   return (
     <ToastProvider>
-      {/* Edit Mode Notice Banner */}
-      {isEditMode && (
-        <div className="sticky top-0 z-50 bg-amber-500 text-slate-950 px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-semibold shadow-lg">
-          <div className="flex items-center gap-2">
-            <PenLine className="w-4 h-4 shrink-0" />
-            <span>
-              Mode Edit Aktif — Anda login sebagai <strong>{user?.name}</strong>. Klik ikon ✏️ di setiap elemen untuk mengedit.
-            </span>
-          </div>
-          <Link
-            to={user?.role === 'admin' ? '/admin' : '/client-portal'}
-            className="px-3 py-1 rounded-full bg-slate-950 text-amber-400 hover:bg-slate-900 transition shrink-0"
-          >
-            Dashboard
-          </Link>
-        </div>
-      )}
-
       {/* Edit Blocked Warning */}
       {isEditBlocked && (
         <div className="sticky top-0 z-50 bg-rose-600 text-white px-4 py-2 flex items-center justify-between gap-3 text-xs font-medium shadow-lg">
@@ -106,7 +88,7 @@ export default function InvitationPage() {
       )}
 
       <InvitationRenderer
-        initialInvitation={invitation}
+        invitation={invitation}
         guestName={guestName}
         isEditMode={isEditMode}
       />

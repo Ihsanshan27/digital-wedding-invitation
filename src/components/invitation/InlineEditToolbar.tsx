@@ -1,8 +1,6 @@
-'use client';
-
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Save, X, CheckCircle, Loader2, AlertCircle, PenLine, Link as LinkIcon } from 'lucide-react';
+import { Save, X, CheckCircle, Loader2, AlertCircle, PenLine, LayoutDashboard } from 'lucide-react';
 import { useInlineEdit } from '@/components/invitation/InlineEditContext';
 import { Link } from 'react-router-dom';
 
@@ -40,20 +38,20 @@ export function InlineEditToolbar({ invitationSlug }: InlineEditToolbarProps) {
               <div className="min-w-0">
                 <p className="text-xs font-bold text-white leading-none truncate">Mode Edit Inline</p>
                 <p className="text-[10px] text-slate-400 mt-0.5 hidden sm:block">
-                  Klik ✏️ di elemen undangan untuk mengedit
+                  Klik elemen undangan untuk mengedit langsung
                 </p>
               </div>
             </div>
 
             {/* Right: Action Buttons */}
             <div className="flex items-center gap-1.5 shrink-0">
-              {/* Builder link — desktop only */}
+              {/* Dashboard link */}
               <Link
-                href={`/client-portal/builder/${invitationSlug}`}
+                to="/admin"
                 className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-white hover:border-slate-600 transition"
               >
-                <LinkIcon className="w-3 h-3" />
-                Builder
+                <LayoutDashboard className="w-3 h-3" />
+                Dashboard
               </Link>
 
               {/* Discard */}
@@ -72,6 +70,15 @@ export function InlineEditToolbar({ invitationSlug }: InlineEditToolbarProps) {
                   </motion.button>
                 )}
               </AnimatePresence>
+
+              {/* Exit edit mode link */}
+              <Link
+                to={`/${invitationSlug}`}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-400 hover:text-white hover:border-slate-600 transition whitespace-nowrap"
+              >
+                <X className="w-3 h-3 shrink-0" />
+                <span className="hidden sm:inline">Keluar Edit</span>
+              </Link>
 
               {/* Save */}
               <button

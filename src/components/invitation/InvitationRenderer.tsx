@@ -1,5 +1,3 @@
-'use client';
-
 import React, { useState } from 'react';
 import { InvitationData } from '@/lib/types';
 import { THEMES } from '@/lib/themes';
@@ -114,7 +112,7 @@ export function InvitationRenderer({
               </p>
               <div className="pt-4">
                 <Link
-                  href="/"
+                  to="/"
                   className="text-[10px] uppercase tracking-widest text-slate-400 hover:text-amber-400 transition"
                 >
                   NikahLink SaaS Platform Undangan Digital Multi-Tenant

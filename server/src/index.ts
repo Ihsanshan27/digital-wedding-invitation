@@ -12,6 +12,8 @@ import rsvpRoutes from './routes/rsvp.routes';
 import guestRoutes from './routes/guest.routes';
 import analyticsRoutes from './routes/analytics.routes';
 import uploadRoutes from './routes/upload.routes';
+import userRoutes from './routes/user.routes';
+import paymentRoutes from './routes/payment.routes';
 
 dotenv.config();
 
@@ -41,6 +43,8 @@ app.use('/api/rsvps', rsvpRoutes);
 app.use('/api/guests', guestRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/payments', paymentRoutes);
 
 // Health check endpoint for Koyeb
 app.get('/health', (req: Request, res: Response) => {
@@ -103,11 +107,11 @@ if (fs.existsSync(distPath)) {
   app.use(express.static(distPath));
 
   // SPA Fallback: Any unknown route serves index.html
-  app.get('*', (req: Request, res: Response) => {
+  app.get('/{*splat}', (req: Request, res: Response) => {
     res.sendFile(indexHtmlPath);
   });
 } else {
-  app.get('*', (req: Request, res: Response) => {
+  app.get('/{*splat}', (req: Request, res: Response) => {
     res.send(`
       <!DOCTYPE html>
       <html>

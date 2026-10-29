@@ -5,6 +5,7 @@ import { InvitationData, RsvpData } from '@/lib/types';
 import { exportToCSV, formatDateIndonesian } from '@/lib/utils';
 import { InvitationFormModal } from '@/components/admin/InvitationFormModal';
 import { WaGeneratorModal } from '@/components/admin/WaGeneratorModal';
+import { PaymentModal } from '@/components/payment/PaymentModal';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/authContext';
@@ -28,6 +29,8 @@ import {
   RefreshCw,
   Loader2,
   PenLine,
+  CreditCard,
+  ShieldCheck,
 } from 'lucide-react';
 
 function ClientPortalContent() {
@@ -45,6 +48,7 @@ function ClientPortalContent() {
   // Modals
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isWaModalOpen, setIsWaModalOpen] = useState(false);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
 
   useEffect(() => {
     if (!authLoading) {
@@ -137,7 +141,7 @@ function ClientPortalContent() {
       'Waktu RSVP': new Date(r.createdAt).toLocaleString('id-ID'),
     }));
 
-    exportToCSV(exportData, `rekap-rsvp-${selectedInvitation.slug}.csv`);
+    exportToCSV(`rekap-rsvp-${selectedInvitation.slug}`, exportData);
     showToast('Data RSVP berhasil diekspor ke format CSV!', 'success');
   };
 
@@ -153,7 +157,7 @@ function ClientPortalContent() {
             </h1>
           </div>
           <p className="text-xs text-slate-400">
-            Kelola data undangan pernikahan, daftar tamu WhatsApp, dan rekap RSVP Anda secara mandiri
+            Kelola data undangan pernikahan, aktivasi paket, daftar tamu WhatsApp, dan rekap RSVP
           </p>
         </div>
 
@@ -182,7 +186,7 @@ function ClientPortalContent() {
             <button
               onClick={() => logout()}
               className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400 hover:bg-rose-500 hover:text-white transition"
-              title="Keluar (Logout)"
+              title="Keluar"
             >
               <LogOut className="w-4 h-4" />
             </button>
@@ -212,10 +216,28 @@ function ClientPortalContent() {
         <div className="space-y-6">
           {/* Active Invitation Header Card */}
           <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-xl">
-            <div className="space-y-1">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">
-                Undangan Aktif: /{selectedSlug}
-              </span>
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-amber-400 font-bold">
+                  Undangan: /{selectedSlug}
+                </span>
+                {selectedInvitation && (
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase font-mono ${
+                      selectedInvitation.isActive
+                        ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'
+                        : 'bg-rose-500/15 text-rose-400 border border-rose-500/30'
+                    }`}
+                  >
+                    {selectedInvitation.isActive ? 'Aktif' : 'Nonaktif / Belum Dibayar'}
+                  </span>
+                )}
+                {selectedInvitation && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40 uppercase font-mono">
+                    Paket {selectedInvitation.packageType}
+                  </span>
+                )}
+              </div>
               <h2 className="text-2xl font-serif font-bold text-white">
                 {selectedInvitation ? `${selectedInvitation.groomName} & ${selectedInvitation.brideName}` : 'Memuat...'}
               </h2>
@@ -224,6 +246,15 @@ function ClientPortalContent() {
             <div className="flex flex-wrap items-center gap-2">
               {selectedInvitation && (
                 <>
+                  {/* Tombol Bayar / Upgrade Paket */}
+                  <button
+                    onClick={() => setIsPaymentModalOpen(true)}
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 text-slate-950 text-xs font-bold hover:from-amber-400 hover:to-yellow-400 flex items-center gap-2 shadow-lg shadow-amber-500/20 transition"
+                  >
+                    <CreditCard className="w-3.5 h-3.5" />
+                    <span>Bayar / Upgrade Paket</span>
+                  </button>
+
                   <Link
                     to={`/${selectedInvitation.slug}`}
                     target="_blank"
@@ -372,6 +403,18 @@ function ClientPortalContent() {
         onClose={() => setIsWaModalOpen(false)}
         invitation={selectedInvitation}
       />
+
+      {/* Payment / Upgrade Modal */}
+      <PaymentModal
+        isOpen={isPaymentModalOpen}
+        onClose={() => setIsPaymentModalOpen(false)}
+        invitationId={selectedInvitation?.id}
+        invitationSlug={selectedInvitation?.slug}
+        currentPackage={selectedInvitation?.packageType || 'basic'}
+        onSuccess={() => {
+          fetchClientInvitations();
+        }}
+      />
     </div>
   );
 }
@@ -383,4 +426,3 @@ export default function ClientPortalPage() {
     </ToastProvider>
   );
 }
-

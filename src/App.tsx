@@ -3,6 +3,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import AdminPage from './pages/AdminPage';
+import UsersPage from './pages/UsersPage';
+import OrdersPage from './pages/OrdersPage';
 import ClientPortalPage from './pages/ClientPortalPage';
 import InvitationPage from './pages/InvitationPage';
 
@@ -12,6 +14,8 @@ export default function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/admin" element={<AdminPage />} />
+      <Route path="/admin/users" element={<UsersPage />} />
+      <Route path="/admin/orders" element={<OrdersPage />} />
       <Route path="/client-portal" element={<ClientPortalPage />} />
       {/* Dynamic Invitation slug :slug */}
       <Route path="/:slug" element={<InvitationPage />} />
@@ -19,4 +23,3 @@ export default function App() {
     </Routes>
   );
 }
-

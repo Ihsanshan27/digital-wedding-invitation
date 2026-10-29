@@ -17,18 +17,19 @@ model Profile {
   updatedAt DateTime @updatedAt
 
   invitations Invitation[]
+  orders      Order[]
 }
 
 model Invitation {
-  id             String    @id @default(uuid())
-  userId         String?
-  user           Profile?  @relation(fields: [userId], references: [id], onDelete: SetNull)
-  slug           String    @unique
-  themeId        String    @default("elegant-gold") // 'rustic', 'elegant-gold', 'minimalist-floral', 'romantic-rose', 'modern-dark'
-  packageType    String    @default("premium")      // 'basic', 'premium', 'vip'
-  isActive       Boolean   @default(true)
-  expiresAt      DateTime?
-  viewsCount     Int       @default(0)
+  id          String    @id @default(uuid())
+  userId      String?
+  user        Profile?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  slug        String    @unique
+  themeId     String    @default("elegant-gold") // 'rustic', 'elegant-gold', 'minimalist-floral', 'romantic-rose', 'modern-dark'
+  packageType String    @default("premium") // 'basic', 'premium', 'vip'
+  isActive    Boolean   @default(true)
+  expiresAt   DateTime?
+  viewsCount  Int       @default(0)
 
   // Groom Details
   groomName      String
@@ -45,52 +46,53 @@ model Invitation {
   bridePhoto     String?
 
   // Event Details: Akad / Ceremony
-  akadTitle      String?   @default("Akad Nikah")
-  akadDate       DateTime
-  akadTime       String
-  akadLocation   String
-  akadAddress    String
-  akadMapUrl     String?
+  akadTitle    String?  @default("Akad Nikah")
+  akadDate     DateTime
+  akadTime     String
+  akadLocation String
+  akadAddress  String
+  akadMapUrl   String?
 
   // Event Details: Resepsi / Reception
-  resepTitle     String?   @default("Resepsi Pernikahan")
-  resepDate      DateTime
-  resepTime      String
-  resepLocation  String
-  resepAddress   String
-  resepMapUrl    String?
+  resepTitle    String?  @default("Resepsi Pernikahan")
+  resepDate     DateTime
+  resepTime     String
+  resepLocation String
+  resepAddress  String
+  resepMapUrl   String?
 
   // Extra Event Info & Streaming
-  dressCode      String?
-  streamingUrl   String?
+  dressCode    String?
+  streamingUrl String?
 
   // Media, Video & Quotes
-  musicUrl       String?
-  coverImageUrl  String?
-  videoUrl       String?
-  heroTitle      String?   @default("The Wedding Of")
-  greetingTitle  String?   @default("Bismillahirrahmanirrahim")
-  greetingText   String?
-  closingText    String?
-  quoteText      String?
-  quoteSource    String?
+  musicUrl      String?
+  coverImageUrl String?
+  videoUrl      String?
+  heroTitle     String? @default("The Wedding Of")
+  greetingTitle String? @default("Bismillahirrahmanirrahim")
+  greetingText  String?
+  closingText   String?
+  quoteText     String?
+  quoteSource   String?
 
   // Digital Envelope & Physical Gifts
-  qrisImageUrl   String?
-  giftRecipient  String?
-  giftPhone      String?
-  giftAddress    String?
+  qrisImageUrl  String?
+  giftRecipient String?
+  giftPhone     String?
+  giftAddress   String?
 
   // JSON Arrays (Stored as JSON Strings for SQLite compatibility)
-  galleryImages  String    @default("[]") // Array of image URLs or { url, caption }
-  bankAccounts   String    @default("[]") // Array of { bankName, accountNumber, holderName, qrisUrl }
-  loveStory      String    @default("[]") // Array of { year, title, content }
+  galleryImages String @default("[]") // Array of image URLs or { url, caption }
+  bankAccounts  String @default("[]") // Array of { bankName, accountNumber, holderName, qrisUrl }
+  loveStory     String @default("[]") // Array of { year, title, content }
 
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  guests         Guest[]
-  rsvps          RsvpAndWish[]
+  guests Guest[]
+  rsvps  RsvpAndWish[]
+  orders Order[]
 }
 
 model Guest {
@@ -113,4 +115,30 @@ model RsvpAndWish {
   paxCount         Int        @default(1)
   wishMessage      String
   createdAt        DateTime   @default(now())
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderNumber     String      @unique // Format: ORD-YYYYMMDD-XXXXX
+  userId          String
+  user            Profile     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  invitationId    String?
+  invitation      Invitation? @relation(fields: [invitationId], references: [id], onDelete: SetNull)
+  packageType     String      // 'basic' | 'premium' | 'vip'
+  amount          Int         // Dalam Rupiah (e.g. 99000)
+  status          String      @default("PENDING") // PENDING, PAID, EXPIRED, FAILED, CANCELLED
+  paymentChannel  String      @default("MIDTRANS_SNAP") // MIDTRANS_SNAP, MANUAL_TRANSFER
+  snapToken       String?
+  snapRedirectUrl String?
+  paymentType     String?     // qris, bank_transfer, gopay, dll
+  proofImageUrl   String?     // Untuk manual transfer
+  paidAt          DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

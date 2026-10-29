@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "concurrently \"vite\" \"ts-node-dev --respawn --transpile-only server/src/index.ts\"",
+    "dev": "concurrently \"vite\" \"tsx watch server/src/index.ts\"",
     "dev:client": "vite",
-    "dev:server": "ts-node-dev --respawn --transpile-only server/src/index.ts",
+    "dev:server": "tsx watch server/src/index.ts",
     "build:client": "vite build",
     "build:server": "tsc -p tsconfig.server.json",
     "build": "npm run build:client && npm run build:server",
