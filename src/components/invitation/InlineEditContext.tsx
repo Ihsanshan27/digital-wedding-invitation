@@ -48,9 +48,13 @@ export function InlineEditProvider({
     if (!hasUnsavedChanges) return;
     setIsSaving(true);
     try {
+      const token = localStorage.getItem('token');
       const res = await fetch(`/api/invitations/${invitation.slug}`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify(editedData),
       });
       if (!res.ok) throw new Error('Gagal menyimpan perubahan.');

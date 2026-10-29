@@ -17,7 +17,7 @@ import { AudioPlayer } from '@/components/invitation/AudioPlayer';
 import { InlineEditProvider } from '@/components/invitation/InlineEditContext';
 import { InlineEditToolbar } from '@/components/invitation/InlineEditToolbar';
 import { Heart } from 'lucide-react';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 
 interface InvitationRendererProps {
   invitation: InvitationData;

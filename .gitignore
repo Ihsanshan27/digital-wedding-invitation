@@ -10,8 +10,10 @@
 /.next/
 /out/
 
-# production
+# production build
 /build
+/dist
+/dist-server
 
 # misc
 .DS_Store

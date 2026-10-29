@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Save, X, CheckCircle, Loader2, AlertCircle, PenLine, Link as LinkIcon } from 'lucide-react';
 import { useInlineEdit } from '@/components/invitation/InlineEditContext';
-import Link from 'next/link';
+import { Link } from 'react-router-dom';
 
 interface InlineEditToolbarProps {
   invitationSlug: string;

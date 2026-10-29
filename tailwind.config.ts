@@ -2,9 +2,8 @@ import type { Config } from "tailwindcss";
 
 const config: Config = {
   content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./index.html",
+    "./src/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     screens: {
@@ -48,35 +47,54 @@ const config: Config = {
           100: '#ffeef2',
           200: '#ffd6e0',
           300: '#fbaec1',
-          400: '#f77b9b',
-          500: '#ee4b77',
-          600: '#db2859',
-          700: '#b81944',
-          800: '#99183d',
-          900: '#801838',
+          400: '#f7839f',
+          500: '#ee4371',
+          600: '#dc2656',
+          700: '#ba1742',
+          800: '#9b163a',
+          900: '#821735',
+        },
+        floral: {
+          50: '#f8fafc',
+          100: '#f1f5f9',
+          200: '#e2e8f0',
+          300: '#cbd5e1',
+          400: '#94a3b8',
+          500: '#64748b',
+          600: '#475569',
+          700: '#334155',
+          800: '#1e293b',
+          900: '#0f172a',
         }
       },
       fontFamily: {
         serif: ['var(--font-playfair)', 'serif'],
-        sans: ['var(--font-inter)', 'sans-serif'],
         cursive: ['var(--font-great-vibes)', 'cursive'],
-      },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-10px)' },
-        },
-        pulseSlow: {
-          '0%, 100%': { opacity: '1' },
-          '50%': { opacity: '0.6' },
-        }
+        sans: ['var(--font-inter)', 'sans-serif'],
       },
       animation: {
-        float: 'float 4s ease-in-out infinite',
-        'pulse-slow': 'pulseSlow 3s ease-in-out infinite',
-      }
+        'fade-in': 'fadeIn 0.5s ease-in-out',
+        'fade-up': 'fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1)',
+        'float': 'float 3s ease-in-out infinite',
+        'spin-slow': 'spin 12s linear infinite',
+      },
+      keyframes: {
+        fadeIn: {
+          '0%': { opacity: '0' },
+          '100%': { opacity: '1' },
+        },
+        fadeUp: {
+          '0%': { opacity: '0', transform: 'translateY(20px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        float: {
+          '0%, 100%': { transform: 'translateY(0)' },
+          '50%': { transform: 'translateY(-10px)' },
+        },
+      },
     },
   },
   plugins: [],
 };
+
 export default config;
