@@ -1,0 +1,4 @@
+{
+  "css.lint.unknownAtRules": "ignore",
+  "prisma.migrations": "./prisma/migrations"
+}

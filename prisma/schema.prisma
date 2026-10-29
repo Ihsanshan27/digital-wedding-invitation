@@ -1,0 +1,116 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Profile {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      String   @default("client") // 'admin' | 'client'
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  invitations Invitation[]
+}
+
+model Invitation {
+  id             String    @id @default(uuid())
+  userId         String?
+  user           Profile?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  slug           String    @unique
+  themeId        String    @default("elegant-gold") // 'rustic', 'elegant-gold', 'minimalist-floral', 'romantic-rose', 'modern-dark'
+  packageType    String    @default("premium")      // 'basic', 'premium', 'vip'
+  isActive       Boolean   @default(true)
+  expiresAt      DateTime?
+  viewsCount     Int       @default(0)
+
+  // Groom Details
+  groomName      String
+  groomFullName  String
+  groomParents   String
+  groomInstagram String?
+  groomPhoto     String?
+
+  // Bride Details
+  brideName      String
+  brideFullName  String
+  brideParents   String
+  brideInstagram String?
+  bridePhoto     String?
+
+  // Event Details: Akad / Ceremony
+  akadTitle      String?   @default("Akad Nikah")
+  akadDate       DateTime
+  akadTime       String
+  akadLocation   String
+  akadAddress    String
+  akadMapUrl     String?
+
+  // Event Details: Resepsi / Reception
+  resepTitle     String?   @default("Resepsi Pernikahan")
+  resepDate      DateTime
+  resepTime      String
+  resepLocation  String
+  resepAddress   String
+  resepMapUrl    String?
+
+  // Extra Event Info & Streaming
+  dressCode      String?
+  streamingUrl   String?
+
+  // Media, Video & Quotes
+  musicUrl       String?
+  coverImageUrl  String?
+  videoUrl       String?
+  heroTitle      String?   @default("The Wedding Of")
+  greetingTitle  String?   @default("Bismillahirrahmanirrahim")
+  greetingText   String?
+  closingText    String?
+  quoteText      String?
+  quoteSource    String?
+
+  // Digital Envelope & Physical Gifts
+  qrisImageUrl   String?
+  giftRecipient  String?
+  giftPhone      String?
+  giftAddress    String?
+
+  // JSON Arrays (Stored as JSON Strings for SQLite compatibility)
+  galleryImages  String    @default("[]") // Array of image URLs or { url, caption }
+  bankAccounts   String    @default("[]") // Array of { bankName, accountNumber, holderName, qrisUrl }
+  loveStory      String    @default("[]") // Array of { year, title, content }
+
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  guests         Guest[]
+  rsvps          RsvpAndWish[]
+}
+
+model Guest {
+  id           String     @id @default(uuid())
+  invitationId String
+  invitation   Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  name         String
+  phoneNumber  String?
+  slugToken    String?
+  greeting     String?
+  createdAt    DateTime   @default(now())
+}
+
+model RsvpAndWish {
+  id               String     @id @default(uuid())
+  invitationId     String
+  invitation       Invitation @relation(fields: [invitationId], references: [id], onDelete: Cascade)
+  guestName        String
+  attendanceStatus String     @default("HADIR") // 'HADIR', 'TIDAK_HADIR', 'RAGU'
+  paxCount         Int        @default(1)
+  wishMessage      String
+  createdAt        DateTime   @default(now())
+}
