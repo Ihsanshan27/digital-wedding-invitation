@@ -122,11 +122,11 @@ if (fs.existsSync(distPath)) {
   app.use(express.static(distPath));
 
   // SPA Fallback: Any unknown route serves index.html
-  app.get('/{*splat}', (req: Request, res: Response) => {
+  app.get('*', (req: Request, res: Response) => {
     res.sendFile(indexHtmlPath);
   });
 } else {
-  app.get('/{*splat}', (req: Request, res: Response) => {
+  app.get('*', (req: Request, res: Response) => {
     res.send(`
       <!DOCTYPE html>
       <html>
