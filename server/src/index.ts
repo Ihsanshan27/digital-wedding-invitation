@@ -23,22 +23,15 @@ const PORT = process.env.PORT || 8000;
 const isDev = process.env.NODE_ENV === 'development';
 
 // Allowed CORS origins
-const allowedOrigins = isDev
-  ? ['http://localhost:3000', 'http://127.0.0.1:3000', 'http://localhost:8000', 'http://127.0.0.1:8000']
-  : [process.env.FRONTEND_URL || ''].filter(Boolean);
+// Di development izinkan semua origin agar preflight tidak gagal.
+// Di production batasi ke FRONTEND_URL; jika tidak diset, izinkan semua (fallback).
+const corsOrigin = isDev ? true : (process.env.FRONTEND_URL || '*');
 
 // Middlewares
 app.use(helmet());
 app.use(
   cors({
-    origin: (origin, callback) => {
-      // Izinkan request tanpa origin (mobile apps, curl, dll.) dan origin yang terdaftar
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Dilarang oleh kebijakan CORS.'));
-      }
-    },
+    origin: corsOrigin,
     credentials: true,
   })
 );
@@ -50,6 +43,12 @@ app.use(cookieParser());
 const publicFolder = path.resolve(process.cwd(), 'public');
 app.use('/uploads', express.static(path.join(publicFolder, 'uploads')));
 app.use(express.static(publicFolder));
+
+// Serve Frontend Vite Build (Static Assets) — harus SEBELUM route /:slug
+const distPath = path.resolve(process.cwd(), 'dist');
+if (fs.existsSync(distPath)) {
+  app.use(express.static(distPath));
+}
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -67,7 +66,6 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 // WhatsApp & Social Media OpenGraph Interceptor for /:slug
-const distPath = path.resolve(process.cwd(), 'dist');
 const indexHtmlPath = path.join(distPath, 'index.html');
 
 app.get('/:slug', async (req: Request, res: Response, next) => {
@@ -117,11 +115,8 @@ app.get('/:slug', async (req: Request, res: Response, next) => {
   next();
 });
 
-// Serve Frontend Vite Build (Static Assets)
+// SPA Fallback: Any unknown route serves index.html
 if (fs.existsSync(distPath)) {
-  app.use(express.static(distPath));
-
-  // SPA Fallback: Any unknown route serves index.html
   app.use((req: Request, res: Response) => {
     res.sendFile(indexHtmlPath);
   });
