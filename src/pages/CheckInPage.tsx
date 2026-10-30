@@ -55,10 +55,8 @@ function CheckInContent() {
   const [cameraError, setCameraError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const readerRef = useRef<BrowserMultiFormatReader | null>(null);
-  const scanRafRef = useRef<number | null>(null);
-  const lastDecodeRef = useRef(0);
+  const scannerControlsRef = useRef<any>(null);
   const lastScannedCodeRef = useRef<string | null>(null);
-  const onScanSuccessRef = useRef<((text: string) => void) | null>(null);
 
   // Pop-up Hasil Scan
   const [lastScanResult, setLastScanResult] = useState<{
@@ -96,62 +94,61 @@ function CheckInContent() {
     } catch (e) {}
   };
 
-  const pauseScan = useCallback(() => {
-    if (scanRafRef.current !== null) {
-      cancelAnimationFrame(scanRafRef.current);
-      scanRafRef.current = null;
+  // Mulai pemindaian QR terus-menerus dari elemen video
+  const startScanner = useCallback(() => {
+    const video = videoRef.current;
+    if (!video || isCameraActive) return;
+
+    const reader = new BrowserMultiFormatReader();
+    readerRef.current = reader;
+
+    // reader.scan akan terus memindai frame video dan memanggil callback setiap hasil/error
+    const controls = reader.scan(
+      video,
+      (result: any, error: any) => {
+        if (result?.getText()) {
+          const decodedText = result.getText();
+          // hindari scan ganda kode yang sama dalam jeda 2 detik
+          if (decodedText === lastScannedCodeRef.current) return;
+          lastScannedCodeRef.current = decodedText;
+          setTimeout(() => {
+            lastScannedCodeRef.current = null;
+          }, 2000);
+
+          // hentikan scanner sementara saat menunggu verifikasi
+          try {
+            controls.stop();
+          } catch {}
+          scannerControlsRef.current = null;
+
+          handleVerifyCode(decodedText);
+        }
+        // error diabaikan (frame tanpa QR), scan akan terus berlanjut otomatis
+      }
+    );
+    scannerControlsRef.current = controls;
+  }, [isCameraActive]);
+
+  const stopScanner = useCallback(() => {
+    const controls = scannerControlsRef.current;
+    if (controls) {
+      try {
+        controls.stop();
+      } catch {}
+      scannerControlsRef.current = null;
+    }
+    const reader = readerRef.current;
+    if (reader) {
+      readerRef.current = null;
     }
   }, []);
 
-  const scanFrame = useCallback(() => {
-    const video = videoRef.current;
-    const reader = readerRef.current;
-    if (!isCameraActive || !video || !reader) return;
-
-    // throttle agar tidak mendekode setiap frame (hemat CPU)
-    const now = Date.now();
-    if (now - lastDecodeRef.current < 250) {
-      scanRafRef.current = requestAnimationFrame(scanFrame);
-      return;
-    }
-    lastDecodeRef.current = now;
-
-    try {
-      // HTMLVisualMediaElement mencakup HTMLVideoElement, jadi video bisa diterima langsung
-      const result = reader.decode(video);
-      if (result?.getText()) {
-        onScanSuccessRef.current?.(result.getText());
-        return;
-      }
-    } catch {
-      // QR belum ketemu di frame ini, lanjutkan skan
-    }
-
-    scanRafRef.current = requestAnimationFrame(scanFrame);
-  }, [isCameraActive]);
-
+  // Callback untuk melanjutkan pemindaian kamera setelah hasil scan ditutup
   const resumeScan = useCallback(() => {
-    if (!isCameraActive || scanRafRef.current !== null) return;
-    scanRafRef.current = requestAnimationFrame(scanFrame);
-  }, [isCameraActive, scanFrame]);
-
-  // Callback saat QR Code berhasil terdeteksi dari kamera
-  const onScanSuccess = useCallback((decodedText: string) => {
-    if (isVerifying) return;
-    // hindari scan ganda kode yang sama dalam jeda 2 detik
-    if (decodedText === lastScannedCodeRef.current) return;
-    lastScannedCodeRef.current = decodedText;
-    setTimeout(() => {
-      lastScannedCodeRef.current = null;
-    }, 2000);
-    // jeda pemindaian saat hasil verifikasi ditampilkan
-    pauseScan();
-    handleVerifyCode(decodedText);
-  }, [isVerifying, pauseScan]);
-
-  useEffect(() => {
-    onScanSuccessRef.current = onScanSuccess;
-  }, [onScanSuccess]);
+    if (!isCameraActive) return;
+    lastScannedCodeRef.current = null;
+    startScanner();
+  }, [isCameraActive, startScanner]);
 
   const loadCheckInData = async () => {
     if (!slug) return;
@@ -218,7 +215,7 @@ function CheckInContent() {
   // Start Camera Function (QR scanner via @zxing/browser + video element)
   const startCamera = async () => {
     setCameraError(null);
-    pauseScan();
+    stopScanner();
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -228,11 +225,9 @@ function CheckInContent() {
       video.srcObject = stream;
       await video.play();
 
-      const reader = new BrowserMultiFormatReader();
-      readerRef.current = reader;
-
       setIsCameraActive(true);
-      scanRafRef.current = requestAnimationFrame(scanFrame);
+      // scanner akan memulai pemindaian otomatis setelah video siap
+      startScanner();
     } catch (err: any) {
       console.error('Camera error:', err);
       setCameraError('Izin akses kamera ditolak atau kamera tidak ditemukan.');
@@ -241,11 +236,7 @@ function CheckInContent() {
   };
 
   const stopCamera = () => {
-    pauseScan();
-    const reader = readerRef.current;
-    if (reader) {
-      readerRef.current = null;
-    }
+    stopScanner();
     const video = videoRef.current;
     if (video) {
       const stream = video.srcObject as MediaStream | null;
