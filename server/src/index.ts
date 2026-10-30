@@ -24,17 +24,30 @@ const isDev = process.env.NODE_ENV === 'development';
 
 // Allowed CORS origins
 // Di development izinkan semua origin agar preflight tidak gagal.
-// Di production batasi ke FRONTEND_URL; jika tidak diset, izinkan semua (fallback).
-const corsOrigin = isDev ? true : (process.env.FRONTEND_URL || '*');
+// Di production batasi ke FRONTEND_URL (jika diset). Jika FRONTEND_URL belum diset,
+// izinkan origin yang meminta (echo origin) agar multi-tenant / custom domain tetap
+// bisa mengirim credentials. Jangan gunakan '*' bersama credentials: true —
+// kombinasi itu akan ditolak oleh middleware CORS.
+const corsOptions = {
+  origin: (_origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) => {
+    // Izinkan request tanpa origin (mobile app, curl, Postman, server-to-server)
+    if (!_origin) return callback(null, true);
+    if (isDev) return callback(null, true);
+    const allowed = process.env.FRONTEND_URL ? [process.env.FRONTEND_URL] : [];
+    // Jika FRONTEND_URL belum di-set, izinkan semua origin (echo origin → credentials OK)
+    // Jika di-set, hanya origin yang terdaftar yang diizinkan.
+    if (allowed.length === 0 || allowed.includes(_origin)) {
+      return callback(null, true);
+    }
+    // Origin tidak terdaftar → ditolak
+    return callback(null, false);
+  },
+  credentials: true,
+};
 
 // Middlewares
 app.use(helmet());
-app.use(
-  cors({
-    origin: corsOrigin,
-    credentials: true,
-  })
-);
+app.use(cors(corsOptions));
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use(cookieParser());
