@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { prisma } from '../prisma';
 import { signJwtToken } from '../utils/jwt';
 import { AuthenticatedRequest } from '../middlewares/auth.middleware';
+import { sanitizeError } from '../utils/error';
 
 export async function login(req: Request, res: Response) {
   try {
@@ -48,7 +49,7 @@ export async function login(req: Request, res: Response) {
     });
   } catch (error: any) {
     console.error('Login error:', error);
-    return res.status(500).json({ error: error.message || 'Terjadi kesalahan pada server.' });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -80,7 +81,7 @@ export async function getMe(req: AuthenticatedRequest, res: Response) {
 
     return res.json(user);
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 

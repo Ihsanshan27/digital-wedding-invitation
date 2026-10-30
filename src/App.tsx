@@ -8,6 +8,7 @@ import OrdersPage from './pages/OrdersPage';
 import ClientPortalPage from './pages/ClientPortalPage';
 import CheckInPage from './pages/CheckInPage';
 import InvitationPage from './pages/InvitationPage';
+import { ProtectedRoute } from '@/components/ui/ProtectedRoute';
 
 export default function App() {
   return (
@@ -18,8 +19,15 @@ export default function App() {
       <Route path="/admin/users" element={<UsersPage />} />
       <Route path="/admin/orders" element={<OrdersPage />} />
       <Route path="/client-portal" element={<ClientPortalPage />} />
-      {/* Meja Penerima Tamu / QR Check-in System */}
-      <Route path="/check-in/:slug" element={<CheckInPage />} />
+      {/* Meja Penerima Tamu / QR Check-in System (auth required) */}
+      <Route
+        path="/check-in/:slug"
+        element={
+          <ProtectedRoute>
+            <CheckInPage />
+          </ProtectedRoute>
+        }
+      />
       {/* Dynamic Invitation slug :slug */}
       <Route path="/:slug" element={<InvitationPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { prisma } from '../prisma';
+import { sanitizeError } from '../utils/error';
 
 export async function getAnalytics(req: Request, res: Response) {
   try {
@@ -24,7 +25,7 @@ export async function getAnalytics(req: Request, res: Response) {
       totalViews,
     });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 

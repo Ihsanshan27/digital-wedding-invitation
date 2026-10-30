@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { prisma } from '../prisma';
+import { sanitizeError } from '../utils/error';
 
 export async function getRsvps(req: Request, res: Response) {
   try {
@@ -26,7 +27,7 @@ export async function getRsvps(req: Request, res: Response) {
 
     return res.json(rsvps);
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -50,7 +51,7 @@ export async function createRsvp(req: Request, res: Response) {
 
     return res.status(201).json(rsvp);
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 

@@ -1,6 +1,7 @@
-import express, { Request, Response } from 'express';
+import express, { Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import helmet from 'helmet';
 import path from 'path';
 import fs from 'fs';
 import dotenv from 'dotenv';
@@ -19,11 +20,25 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 8000;
+const isDev = process.env.NODE_ENV === 'development';
+
+// Allowed CORS origins
+const allowedOrigins = isDev
+  ? ['http://localhost:3000', 'http://127.0.0.1:3000']
+  : [process.env.FRONTEND_URL || ''].filter(Boolean);
 
 // Middlewares
+app.use(helmet());
 app.use(
   cors({
-    origin: true,
+    origin: (origin, callback) => {
+      // Izinkan request tanpa origin (mobile apps, curl, dll.) dan origin yang terdaftar
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error('Dilarang oleh kebijakan CORS.'));
+      }
+    },
     credentials: true,
   })
 );

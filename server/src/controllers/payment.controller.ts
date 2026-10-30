@@ -7,6 +7,7 @@ import {
   getClientKey,
   isMidtransProduction,
 } from '../services/midtrans.service';
+import { sanitizeError } from '../utils/error';
 
 // Daftar harga resmi (IDR) & durasi paket (bulan)
 export const PACKAGE_PRICING: Record<string, { price: number; name: string; durationMonths: number }> = {
@@ -265,7 +266,7 @@ export async function createCheckout(req: AuthenticatedRequest, res: Response) {
     });
   } catch (error: any) {
     console.error('Checkout error:', error);
-    return res.status(500).json({ error: error.message || 'Gagal membuat sesi pembayaran.' });
+    return res.status(500).json({ error: sanitizeError(error) || 'Gagal membuat sesi pembayaran.' });
   }
 }
 
@@ -319,7 +320,7 @@ export async function createManualPayment(req: AuthenticatedRequest, res: Respon
       order,
     });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -409,7 +410,7 @@ export async function handleMidtransWebhook(req: Request, res: Response) {
     return res.status(200).json({ status: 'OK', order: updatedOrder });
   } catch (error: any) {
     console.error('Webhook error:', error);
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -437,7 +438,7 @@ export async function listOrders(req: AuthenticatedRequest, res: Response) {
 
     return res.json(orders);
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -484,6 +485,6 @@ export async function approveManualPayment(req: AuthenticatedRequest, res: Respo
 
     return res.json({ message: 'Pembayaran berhasil disetujui & undangan diaktifkan.', order: updatedOrder });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }

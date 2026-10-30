@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../prisma';
 import { AuthenticatedRequest } from '../middlewares/auth.middleware';
+import { sanitizeError } from '../utils/error';
 
 // Public GET by slug
 export async function getInvitationBySlug(req: Request, res: Response) {
@@ -36,7 +37,7 @@ export async function getInvitationBySlug(req: Request, res: Response) {
       loveStory: JSON.parse(invitation.loveStory || '[]'),
     });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -80,7 +81,7 @@ export async function listInvitations(req: AuthenticatedRequest, res: Response) 
 
     return res.json(parsed);
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -205,7 +206,7 @@ export async function createInvitation(req: AuthenticatedRequest, res: Response)
 
     return res.status(201).json(created);
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -268,7 +269,7 @@ export async function updateInvitation(req: AuthenticatedRequest, res: Response)
       loveStory: JSON.parse(updated.loveStory || '[]'),
     });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -294,7 +295,7 @@ export async function deleteInvitation(req: AuthenticatedRequest, res: Response)
     await prisma.invitation.delete({ where: { slug } });
     return res.json({ message: 'Undangan berhasil dihapus.' });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 

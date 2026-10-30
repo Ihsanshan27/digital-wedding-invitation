@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { prisma } from '../prisma';
+import { sanitizeError } from '../utils/error';
 
 export async function getGuests(req: Request, res: Response) {
   try {
@@ -16,7 +17,7 @@ export async function getGuests(req: Request, res: Response) {
 
     return res.json(guests);
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -71,7 +72,7 @@ export async function createGuest(req: Request, res: Response) {
       return res.status(201).json({ id, invitationId, name, slugToken, paxAllocated: pax, hasAttended: false });
     }
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -85,7 +86,7 @@ export async function deleteGuest(req: Request, res: Response) {
     await prisma.$executeRawUnsafe(`DELETE FROM "Guest" WHERE "id" = $1`, id);
     return res.json({ message: 'Tamu berhasil dihapus.' });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -131,7 +132,7 @@ export async function getCheckInData(req: Request, res: Response) {
       guests,
     });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -202,7 +203,7 @@ export async function checkInGuest(req: Request, res: Response) {
       message: `Selamat Datang, ${updatedGuest.name}! (${updatedGuest.paxAllocated || 1} Pax)`,
     });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
 
@@ -240,6 +241,6 @@ export async function toggleGuestAttendance(req: Request, res: Response) {
       attendedAt: nextStatus ? new Date() : null,
     });
   } catch (error: any) {
-    return res.status(500).json({ error: error.message });
+    return res.status(500).json({ error: sanitizeError(error) });
   }
 }
