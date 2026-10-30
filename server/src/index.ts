@@ -146,6 +146,14 @@ app.get('/:slug', async (req: Request, res: Response, next) => {
 // SPA Fallback: Any unknown route serves index.html
 if (fs.existsSync(distPath)) {
   app.use((req: Request, res: Response) => {
+    // Jangan serve index.html untuk request yang bukan halaman HTML
+    // (misal: file asset yang belum ada / API). Kalau tidak, request ke
+    // /assets/... atau /api/... yang tidak ketemu akan jatuh ke sini dan
+    // dikembalikan HTML dengan status 200 → browser blokir (MIME type error).
+    const requestPath = req.path;
+    if (requestPath.startsWith('/api') || requestPath.startsWith('/assets') || requestPath.startsWith('/uploads')) {
+      return res.status(404).json({ error: 'Not Found' });
+    }
     res.sendFile(indexHtmlPath);
   });
 } else {
